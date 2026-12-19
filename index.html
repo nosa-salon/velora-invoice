@@ -50,7 +50,30 @@ td.tot{font-weight:700}
 .paper tr.f td{background:#fbeceb}.paper tr.r td{font-size:17px;color:#a3153f}
 .pf{text-align:center;color:#8a6b75;font-size:12px;margin-top:26px;border-top:1px solid #ecd9d6;padding-top:10px}
 @media print{.tabs,.noprint,.btn,.x{display:none!important}body{background:#fff}#inv,#cat,#sav{display:none!important}.wrap{padding:0;max-width:none}.paper{border:0;box-shadow:none;max-width:none;min-width:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}}
-#inst{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--btn);color:var(--bt);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}#inst[hidden]{display:none}#inst button{background:var(--bt);color:var(--btn);border:0;border-radius:8px;padding:8px 14px;font:700 14px Cairo,sans-serif;cursor:pointer;white-space:nowrap}#inst small{display:block;opacity:.9;margin-top:2px}#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}#login[hidden]{display:none}</style></head><body><div class="wrap">
+#inst{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--btn);color:var(--bt);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}#inst[hidden]{display:none}#inst button{background:var(--bt);color:var(--btn);border:0;border-radius:8px;padding:8px 14px;font:700 14px Cairo,sans-serif;cursor:pointer;white-space:nowrap}#inst small{display:block;opacity:.9;margin-top:2px}#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}#login[hidden]{display:none}@media (max-width:640px){
+.wrap{padding:8px}.card{padding:10px}
+.scroll{overflow:visible}
+#inv table{display:block;min-width:0;width:100%;border:0}
+#inv thead{display:none}
+#inv tbody{display:block}
+#inv tr{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:"code name name" "qty price tot" "note note note";gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 8px 8px;margin-bottom:12px;background:var(--soft);position:relative}
+#inv td{display:block;border:0;padding:0;text-align:right;min-width:0}
+#inv td::before{content:attr(data-label);display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+#inv td input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center;width:100%}
+#inv td.c-name input{text-align:right}
+.c-code{grid-area:code}.c-name{grid-area:name}.c-qty{grid-area:qty}.c-price{grid-area:price}.c-note{grid-area:note}
+#inv td.c-tot{grid-area:tot;font-size:17px;color:var(--wine);text-align:center}
+#inv td.c-del{position:absolute;top:-12px;left:-4px;background:var(--card);border-radius:99px;border:1px solid var(--line)}
+#inv td.c-del::before{display:none}
+#inv td.empty{grid-column:1/-1}
+#inv td.empty::before{display:none}
+.head img{width:150px}
+.sum{max-width:none}.sum input{width:150px}
+.paper{min-width:0;padding:12px 8px;font-size:11px}
+.ph{font-size:13px;line-height:1.8}.ph div[style]{font-size:16px!important}.ph img{width:105px}
+.paper th{font-size:10.5px;padding:5px 2px}.paper td{padding:3px 4px;font-size:11px;height:26px}.paper tr.r td{font-size:13px}
+}
+</style></head><body><div class="wrap">
 <div id="inst" class="noprint"><span>ثبّت البرنامج على موبايلك واستخدمه حتى من غير نت<small id="ih"></small></span><button id="ib">تثبيت التطبيق</button></div>
 <div class="tabs"><button data-t="inv" class="on">الفاتورة</button><button data-t="pre">معاينة</button><button data-t="cat">الأصناف</button><button data-t="sav">المحفوظة</button></div>
 
@@ -60,7 +83,7 @@ td.tot{font-weight:700}
   <div class="meta">
    <input id="seller" class="big" aria-label="اسم المؤسسة">
    <div class="row"><div style="flex:1"><label>التاريخ</label><input id="date" type="date"></div><div style="width:90px"><label>رقم الفاتورة</label><input id="no" type="number"></div></div>
-   <div><label>شركة /</label><input id="client" class="big"></div>
+   <div><label>النوع والاسم</label><div class="row" style="flex-wrap:nowrap"><select id="ctype" style="width:92px;flex:none"><option>شركة</option><option>عميل</option></select><input id="client" class="big" placeholder="اسم الشركة أو العميل"></div></div>
   </div></div>
  <div class="row noprint" style="margin-bottom:10px">
   <input id="pick" list="dl" placeholder="اكتب كود الصنف أو اسمه ثم Enter" style="flex:1;min-width:180px"><datalist id="dl"></datalist>
@@ -77,7 +100,7 @@ td.tot{font-weight:700}
 </div>
 </section>
 
-<section id="pre" hidden><div class="row noprint" style="margin-bottom:10px"><button class="btn ghost" id="back">رجوع للتعديل</button><button class="btn" id="pp">طباعة / حفظ PDF</button><button class="btn" id="psave">حفظ الفاتورة</button></div><div class="scroll"><div class="paper" id="paper"></div></div><p class="noprint" style="color:var(--mut);font-size:13px">اضغط «طباعة / حفظ PDF» ثم اختار «حفظ كـ PDF» من نافذة الطباعة. للصورة خد لقطة شاشة للورقة.</p></section>
+<section id="pre" hidden><div class="row noprint" style="margin-bottom:10px"><button class="btn ghost" id="back">رجوع للتعديل</button><button class="btn" id="pi">تحميل صورة</button><button class="btn" id="pp">طباعة / حفظ PDF</button><button class="btn" id="psave">حفظ الفاتورة</button></div><div class="scroll"><div class="paper" id="paper"></div></div><p class="noprint" style="color:var(--mut);font-size:13px">اضغط «طباعة / حفظ PDF» ثم اختار «حفظ كـ PDF» من نافذة الطباعة. أو «تحميل صورة» لحفظ الفاتورة PNG على الموبايل أو اللاب.</p></section>
 
 <section id="cat" hidden>
  <div class="card"><b>إضافة صنف للكتالوج</b>
@@ -103,15 +126,15 @@ let cat=load('vl_cat',null)||SEED.split(';').map(s=>{const a=s.split('|');return
 let saved=load('vl_inv',[]);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const nextNo=()=>saved.reduce((m,i)=>Math.max(m,+i.no||0),0)+1;
-const blank=()=>({no:nextNo(),date:today(),seller:'مؤسسة الدولية للتوريدات',client:'Velora Cosmetics',rows:[],paid:0});
+const blank=()=>({no:nextNo(),date:today(),seller:'Velora Cosmetics',ctype:'شركة',client:'',rows:[],paid:0});
 let inv=blank();
 
 function show(t){['inv','pre','cat','sav'].forEach(x=>$('#'+x).hidden=x!==t);if(t==='pre')drawPre();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='cat')drawCat();if(t==='sav')drawSaved();if(location.hash!=='#'+t)location.hash=t}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 
 function dl(){$('#dl').innerHTML=cat.map(c=>`<option value="${esc(c.code)}">${esc(c.name)} – ${fmt(c.price)}</option>`).join('')}
-function head(){$('#seller').value=inv.seller;$('#date').value=inv.date;$('#no').value=inv.no;$('#client').value=inv.client;$('#paid').value=inv.paid||''}
-['seller','date','client'].forEach(k=>$('#'+k).oninput=e=>inv[k]=e.target.value);
+function head(){$('#seller').value=inv.seller;$('#date').value=inv.date;$('#no').value=inv.no;$('#client').value=inv.client;$('#ctype').value=inv.ctype||'شركة';$('#paid').value=inv.paid||''}
+['seller','date','client','ctype'].forEach(k=>$('#'+k).oninput=e=>inv[k]=e.target.value);
 $('#no').oninput=e=>inv.no=+e.target.value;
 $('#paid').oninput=e=>{inv.paid=+e.target.value||0;calc()};
 $('#full').onclick=()=>{inv.paid=sum();$('#paid').value=inv.paid;calc()};
@@ -130,7 +153,7 @@ function calc(){
 function draw(){
  const tb=$('#rows');
  if(!inv.rows.length){tb.innerHTML='<tr><td colspan="7" class="empty">أضف أول صنف بالكود من الخانة اللي فوق</td></tr>'}
- else tb.innerHTML=inv.rows.map((r,i)=>`<tr><td><input data-i="${i}" data-k="code" value="${esc(r.code)}"></td><td><input data-i="${i}" data-k="name" value="${esc(r.name)}" style="text-align:right"></td><td><input data-i="${i}" data-k="qty" type="number" step="any" inputmode="decimal" value="${esc(r.qty)}"></td><td><input data-i="${i}" data-k="price" type="number" step="any" inputmode="decimal" value="${esc(r.price)}"></td><td class="tot" id="t${i}"></td><td><input data-i="${i}" data-k="note" value="${esc(r.note)}"></td><td class="noprint"><button class="btn x" data-del="${i}" aria-label="حذف">×</button></td></tr>`).join('');
+ else tb.innerHTML=inv.rows.map((r,i)=>`<tr><td class="c-code" data-label="كود الصنف"><input data-i="${i}" data-k="code" value="${esc(r.code)}"></td><td class="c-name" data-label="الاسم"><input data-i="${i}" data-k="name" value="${esc(r.name)}" style="text-align:right"></td><td class="c-qty" data-label="الكمية"><input data-i="${i}" data-k="qty" type="number" step="any" inputmode="decimal" value="${esc(r.qty)}"></td><td class="c-price" data-label="السعر"><input data-i="${i}" data-k="price" type="number" step="any" inputmode="decimal" value="${esc(r.price)}"></td><td class="tot c-tot" data-label="إجمالي" id="t${i}"></td><td class="c-note" data-label="ملاحظات"><input data-i="${i}" data-k="note" value="${esc(r.note)}"></td><td class="noprint c-del"><button class="btn x" data-del="${i}" aria-label="حذف">×</button></td></tr>`).join('');
  calc();
 }
 $('#rows').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;inv.rows[i][e.target.dataset.k]=e.target.value;calc()});
@@ -194,7 +217,7 @@ function drawPre(){
  const st=!t?'':rem<=0?'مدفوعة بالكامل':paid>0?'دفع جزئي':'غير مدفوعة';
  const d=String(inv.date||'').split('-').reverse().join('/');
  const rows=inv.rows.map(r=>`<tr><td>${esc(r.code)}</td><td class="n">${esc(r.name)}</td><td>${fmt(r.qty)}</td><td>${(+r.price||0).toFixed(2)}</td><td>${fmt((+r.qty||0)*(+r.price||0))}</td><td>${esc(r.note)}</td></tr>`).join('')||'<tr><td colspan="6" style="padding:26px;color:#999">لا توجد أصناف في الفاتورة</td></tr>';
- $('#paper').innerHTML=`<div class="ph"><div><b style="font-size:18px">${esc(inv.seller)}</b><div>${esc(d)}</div><div>شركة / <u>${esc(inv.client)}</u></div><div>فاتورة رقم ${esc(inv.no)}</div></div><img alt="Velora" src="${document.querySelector('.head img').src}"></div><table><thead><tr><th>كود الصنف</th><th style="width:34%">الاسم</th><th>الكمية</th><th>السعر</th><th>إجمالي</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table><div class="pt"><table><tr><td>الإجمالي</td><td>${fmt(t)}</td></tr><tr><td>المدفوع</td><td>${fmt(paid)}</td></tr><tr class="r"><td>المتبقي</td><td>${fmt(rem)}</td></tr><tr><td>الحالة</td><td>${st}</td></tr></table></div><div class="pf">Velora Cosmetics · Cosmetics for hair products</div>`;
+ $('#paper').innerHTML=`<div class="ph"><div><b style="font-size:18px">${esc(inv.seller)}</b><div>${esc(d)}</div><div>${esc(inv.ctype||'شركة')} / <u>${esc(inv.client)}</u></div><div>فاتورة رقم ${esc(inv.no)}</div></div><img alt="Velora" src="${document.querySelector('.head img').src}"></div><table><thead><tr><th>كود الصنف</th><th style="width:34%">الاسم</th><th>الكمية</th><th>السعر</th><th>إجمالي</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table><div class="pt"><table><tr><td>الإجمالي</td><td>${fmt(t)}</td></tr><tr><td>المدفوع</td><td>${fmt(paid)}</td></tr><tr class="r"><td>المتبقي</td><td>${fmt(rem)}</td></tr><tr><td>الحالة</td><td>${st}</td></tr></table></div><div class="pf">Velora Cosmetics · Cosmetics for hair products</div>`;
 }
 const P=n=>String(+(+n||0).toFixed(2));
 const W1=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'],W10=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'],W100=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
@@ -208,7 +231,7 @@ function drawPre(){
  const rows=inv.rows.map(r=>`<tr><td class="k">${esc(r.code)}</td><td class="c">${esc(r.name)}</td><td>${P(r.qty)}</td><td>${(+r.price||0).toFixed(2)}</td><td>${P((+r.qty||0)*(+r.price||0))}</td><td>${esc(r.note)}</td></tr>`).join('')||'<tr><td colspan="6" class="c" style="height:60px">لا توجد أصناف في الفاتورة</td></tr>';
  const f=(l,v,c)=>`<tr class="f ${c||''}"><td colspan="4" class="l">${l}</td><td>${P(v)}</td><td></td></tr>`;
  const txt='فقط '+words(pd)+' جنيها'+(pia?' و'+words(pia)+' قرشا':'')+' لا غير';
- $('#paper').innerHTML=`<div class="ph"><div><div>${esc(inv.seller)}</div><div><u>${esc(d)}</u></div><div>شركة / <u>${esc(inv.client)}</u></div></div><img alt="Velora" src="${document.querySelector('.head img').src}"></div><table><thead><tr><th style="width:15%">كود الصنف</th><th style="width:35%">الاسم</th><th style="width:11%">الكمية</th><th style="width:14%">السعر</th><th style="width:14%">اجمالي</th><th style="width:11%">ملاحظات</th></tr></thead><tbody>${rows}${f('اجمالي',t)}${f('المدفوع',paid)}${f('المتبقي',rem,'r')}<tr><td colspan="5" class="c" style="font-weight:700">${txt}</td><td></td></tr></tbody></table>`;
+ $('#paper').innerHTML=`<div class="ph"><div><div style="font-size:21px;letter-spacing:.5px">${esc(inv.seller)}</div><div><u>${esc(d)}</u></div><div>${esc(inv.ctype||'شركة')} / <u>${esc(inv.client)}</u></div></div><img alt="Velora" src="${document.querySelector('.head img').src}"></div><table><thead><tr><th style="width:15%">كود الصنف</th><th style="width:35%">الاسم</th><th style="width:11%">الكمية</th><th style="width:14%">السعر</th><th style="width:14%">اجمالي</th><th style="width:11%">ملاحظات</th></tr></thead><tbody>${rows}${f('اجمالي',t)}${f('المدفوع',paid)}${f('المتبقي',rem,'r')}<tr><td colspan="5" class="c" style="font-weight:700">${txt}</td><td></td></tr></tbody></table>`;
 }
 $('#prev').onclick=()=>show('pre');
 $('#back').onclick=()=>show('inv');
@@ -225,6 +248,21 @@ $('#ib').onclick=async()=>{
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  $('#ih').textContent=ios?'في سفاري: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»':'من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»';
 };
+async function dlImg(){
+ const b=$('#pi');b.disabled=true;toast('جاري تجهيز الصورة...');
+ try{
+  if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  drawPre();
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const c=await html2canvas($('#paper'),{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:900,onclone:d=>{const p=d.querySelector('#paper');p.style.width='794px';p.style.maxWidth='none';p.style.minWidth='0';p.style.boxShadow='none';p.style.border='0';p.parentElement.style.overflow='visible'}});
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const name='Velora-invoice-'+inv.no+'.png',file=new File([blob],name,{type:'image/png'});
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('تم تحميل الصورة')}
+ }catch(e){if(!e||e.name!=='AbortError')toast('تعذّر تجهيز الصورة – جرّب تاني وانت متصل بالنت')}
+ b.disabled=false;
+}
+$('#pi').onclick=dlImg;
 $('#pp').onclick=()=>window.print();
 
 /* ===== Firebase (اختياري: يشتغل لو firebase-config.js فيه بيانات المشروع) ===== */
