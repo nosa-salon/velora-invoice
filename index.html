@@ -184,7 +184,7 @@ $('#save').onclick=()=>{
  if(!inv.rows.length){toast('الفاتورة فاضية');return}
  const copy=JSON.parse(JSON.stringify(inv)),i=saved.findIndex(x=>x.no===copy.no);
  if(i>=0)saved[i]=copy;else saved.push(copy);
- store('vl_inv',saved);cloudInv(copy);toast('تم حفظ الفاتورة رقم '+copy.no);
+ store('vl_inv',saved);cloudInv(copy);toast('تم حفظ الفاتورة رقم '+copy.no+syncInvDebt(copy));
 };
 let confirmNew=false;
 $('#new').onclick=()=>{
@@ -218,7 +218,7 @@ $('#slist').addEventListener('click',e=>{
  const o=e.target.dataset.o,d=e.target.dataset.d;
  if(o!=null){inv=JSON.parse(JSON.stringify(saved.find(x=>String(x.no)===o)));head();draw();show('inv')}
  if(d!=null){if(dArm!==d){dArm=d;e.target.textContent='تأكيد؟';e.target.style.fontSize='13px';return}
-  saved=saved.filter(x=>String(x.no)!==d);store('vl_inv',saved);cloudDel(d);dArm=null;drawSaved()}
+  dropInvDebt(d);saved=saved.filter(x=>String(x.no)!==d);store('vl_inv',saved);cloudDel(d);dArm=null;drawSaved()}
 });
 
 function drawPre(){
@@ -286,6 +286,32 @@ function drawDebts(){
    if(dEdit===x.id)return `<div class="dpay"><input id="ea" type="number" min="0" step="any" inputmode="decimal" aria-label="المبلغ" value="${x.amount}"><input id="en" placeholder="ملاحظة" aria-label="ملاحظة" value="${esc(x.note||'')}"><button class="btn" data-save="${esc(x.id)}" data-c="${esc(id)}">حفظ التعديل</button><button class="btn ghost" data-close="1">رجوع</button></div>`;
    return `<div class="dtx ${v.has(x.id)?'void':''}"><span>${esc(x.date.split('-').reverse().join('/'))} | ${x.type==='pay'?'<b class="ok">دفع':'<b class="bad">دين'} ${fmt(x.amount)}</b> ${esc(x.note||'')}</span>${v.has(x.id)?'<small>ملغية</small>':`<span><button class="dlink" data-edit="${esc(x.id)}">تعديل</button><button class="dlink" data-void="${esc(x.id)}" data-c="${esc(id)}">إلغاء</button></span>`}</div>`}).join('');
   return `<div class="card"><div class="row" style="justify-content:space-between">${dEdit==='n:'+id?`<span class="dpay"><input id="ec" aria-label="اسم العميل" value="${esc(cname(c))}"><button class="btn" data-rename="${esc(id)}">حفظ</button><button class="btn ghost" data-close="1">رجوع</button></span>`:`<span><b class="big">${esc(cname(c))}</b> <button class="dlink" data-edit="n:${esc(id)}">تعديل الاسم</button></span>`}<span class="badge ${b>0?'bad':'ok'}">${b>0?'عليه '+fmt(b):b<0?'له '+fmt(-b):'خالص'}</span></div><div class="dpay"><input data-amt="${esc(id)}" type="number" min="0" step="any" inputmode="decimal" placeholder="دفع كام؟" aria-label="المبلغ اللي دفعه ${esc(cname(c))}" value="${esc(typed[id]||'')}"><button class="btn" data-pay="${esc(id)}">تسجيل الدفع</button></div><details data-h="${esc(id)}" ${dOpen.has(id)?'open':''}><summary>سجل الحساب</summary>${hist}</details><div style="text-align:left"><button class="dlink bad" data-rm="${esc(id)}">حذف العميل</button></div></div>`}).join(''):'<div class="card empty">'+(q?'مفيش عميل بالاسم ده':'لسه مفيش مديونيات. اكتب اسم العميل والمبلغ فوق واضغط إضافة')+'</div>';
+}
+/* ربط الفاتورة بالمديونية: المتبقي من كل فاتورة محفوظة بيتسجل على العميل */
+const invTx=no=>Object.entries(debts).flatMap(([id,c])=>c.tx.filter(x=>x.type==='debt'&&x.inv===String(no)).map(x=>({id,c,x}))).sort((a,b)=>a.x.t-b.x.t);
+function dropInvDebt(no,keep){
+ invTx(no).forEach(({id,c,x})=>{if(x!==keep&&!gone(c)&&!voided(c).has(x.id))addTx(id,c.name,{type:'void',ref:x.id,auto:true})});
+}
+function syncInvDebt(f){
+ const name=String(f.client||'').trim().replace(/\s+/g,' '),no=String(f.no),note='فاتورة رقم '+no;
+ const rem=Math.max(0,r2(f.rows.reduce((s,r)=>s+(+r.qty||0)*(+r.price||0),0)-(+f.paid||0)));
+ if(!name)return rem?' (اكتب اسم العميل علشان المتبقي يتسجل)':'';
+ const old=invTx(no).pop();
+ if(old&&cname(old.c).toLowerCase()===name.toLowerCase()){
+  const off=old.c.tx.find(y=>y.type==='void'&&y.ref===old.x.id),same=cur(old.c,old.x).amount===rem;
+  /* لو انت لغيتها أو حذفت العميل بإيدك، مترجعش من غير ما المبلغ يتغير */
+  if((gone(old.c)||(off&&!off.auto))&&same)return '';
+  if(!gone(old.c)&&!off){
+   dropInvDebt(no,old.x);
+   if(same)return '';
+   addTx(old.id,old.c.name,{type:'edit',ref:old.x.id,amount:rem,note});return ' · المتبقي في المديونية '+fmt(rem);
+  }
+ }
+ dropInvDebt(no);
+ if(!rem)return '';
+ let id=findClient(name);if(!id){id=dKey(name);if(debts[id])id+='_'+Date.now().toString(36)}
+ addTx(id,name,{type:'debt',amount:rem,note,inv:no});
+ return ' · اتسجل على '+name+' '+fmt(rem);
 }
 $('#dq').oninput=drawDebts;
 $('#dadd').onclick=()=>{
