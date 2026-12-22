@@ -249,7 +249,8 @@ let dEdit=null;
 const latest=(c,f)=>c.tx.filter(f).sort((a,b)=>a.t-b.t).pop();
 const cur=(c,x)=>{const e=latest(c,y=>y.type==='edit'&&y.ref===x.id);return e?Object.assign({},x,{amount:e.amount,note:e.note}):x};
 const cname=c=>{const e=latest(c,y=>y.type==='name');return e?e.name:c.name};
-const findClient=n=>Object.keys(debts).find(id=>cname(debts[id]).toLowerCase()===n.toLowerCase());
+const gone=c=>c.tx.some(x=>x.type==='delete');
+const findClient=n=>Object.keys(debts).find(id=>!gone(debts[id])&&cname(debts[id]).toLowerCase()===n.toLowerCase());
 const r2=n=>Math.round(n*100)/100;
 const dKey=n=>'c_'+encodeURIComponent(n.trim().replace(/\s+/g,' ').toLowerCase()).replace(/\./g,'%2E');
 const voided=c=>new Set(c.tx.filter(x=>x.type==='void').map(x=>x.ref));
@@ -274,7 +275,7 @@ function mergeDebts(docs){
  if(!$('#deb').hidden&&!dEdit&&!($('#dlist').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))drawDebts();
 }
 function drawDebts(){
- const all=Object.entries(debts),q=$('#dq').value.trim().toLowerCase();
+ const all=Object.entries(debts).filter(([,c])=>!gone(c)),q=$('#dq').value.trim().toLowerCase();
  $('#dsum').textContent=fmt(all.reduce((s,[,c])=>s+Math.max(0,balance(c)),0));
  $('#dnl').innerHTML=all.map(([,c])=>`<option value="${esc(cname(c))}"></option>`).join('');
  const l=all.filter(([,c])=>!q||cname(c).toLowerCase().includes(q)).sort((a,b)=>balance(b[1])-balance(a[1]));
@@ -284,7 +285,7 @@ function drawDebts(){
   const hist=c.tx.filter(x=>x.type==='debt'||x.type==='pay').sort((a,z)=>a.date.localeCompare(z.date)).reverse().map(o=>{const x=cur(c,o);
    if(dEdit===x.id)return `<div class="dpay"><input id="ea" type="number" min="0" step="any" inputmode="decimal" aria-label="المبلغ" value="${x.amount}"><input id="en" placeholder="ملاحظة" aria-label="ملاحظة" value="${esc(x.note||'')}"><button class="btn" data-save="${esc(x.id)}" data-c="${esc(id)}">حفظ التعديل</button><button class="btn ghost" data-close="1">رجوع</button></div>`;
    return `<div class="dtx ${v.has(x.id)?'void':''}"><span>${esc(x.date.split('-').reverse().join('/'))} | ${x.type==='pay'?'<b class="ok">دفع':'<b class="bad">دين'} ${fmt(x.amount)}</b> ${esc(x.note||'')}</span>${v.has(x.id)?'<small>ملغية</small>':`<span><button class="dlink" data-edit="${esc(x.id)}">تعديل</button><button class="dlink" data-void="${esc(x.id)}" data-c="${esc(id)}">إلغاء</button></span>`}</div>`}).join('');
-  return `<div class="card"><div class="row" style="justify-content:space-between">${dEdit==='n:'+id?`<span class="dpay"><input id="ec" aria-label="اسم العميل" value="${esc(cname(c))}"><button class="btn" data-rename="${esc(id)}">حفظ</button><button class="btn ghost" data-close="1">رجوع</button></span>`:`<span><b class="big">${esc(cname(c))}</b> <button class="dlink" data-edit="n:${esc(id)}">تعديل الاسم</button></span>`}<span class="badge ${b>0?'bad':'ok'}">${b>0?'عليه '+fmt(b):b<0?'له '+fmt(-b):'خالص'}</span></div><div class="dpay"><input data-amt="${esc(id)}" type="number" min="0" step="any" inputmode="decimal" placeholder="دفع كام؟" aria-label="المبلغ اللي دفعه ${esc(cname(c))}" value="${esc(typed[id]||'')}"><button class="btn" data-pay="${esc(id)}">تسجيل الدفع</button></div><details data-h="${esc(id)}" ${dOpen.has(id)?'open':''}><summary>سجل الحساب</summary>${hist}</details></div>`}).join(''):'<div class="card empty">'+(q?'مفيش عميل بالاسم ده':'لسه مفيش مديونيات. اكتب اسم العميل والمبلغ فوق واضغط إضافة')+'</div>';
+  return `<div class="card"><div class="row" style="justify-content:space-between">${dEdit==='n:'+id?`<span class="dpay"><input id="ec" aria-label="اسم العميل" value="${esc(cname(c))}"><button class="btn" data-rename="${esc(id)}">حفظ</button><button class="btn ghost" data-close="1">رجوع</button></span>`:`<span><b class="big">${esc(cname(c))}</b> <button class="dlink" data-edit="n:${esc(id)}">تعديل الاسم</button></span>`}<span class="badge ${b>0?'bad':'ok'}">${b>0?'عليه '+fmt(b):b<0?'له '+fmt(-b):'خالص'}</span></div><div class="dpay"><input data-amt="${esc(id)}" type="number" min="0" step="any" inputmode="decimal" placeholder="دفع كام؟" aria-label="المبلغ اللي دفعه ${esc(cname(c))}" value="${esc(typed[id]||'')}"><button class="btn" data-pay="${esc(id)}">تسجيل الدفع</button></div><details data-h="${esc(id)}" ${dOpen.has(id)?'open':''}><summary>سجل الحساب</summary>${hist}</details><div style="text-align:left"><button class="dlink bad" data-rm="${esc(id)}">حذف العميل</button></div></div>`}).join(''):'<div class="card empty">'+(q?'مفيش عميل بالاسم ده':'لسه مفيش مديونيات. اكتب اسم العميل والمبلغ فوق واضغط إضافة')+'</div>';
 }
 $('#dq').oninput=drawDebts;
 $('#dadd').onclick=()=>{
@@ -305,6 +306,9 @@ function payDebt(id){
 $('#dlist').addEventListener('click',e=>{
  const t=e.target,p=t.dataset.pay,v=t.dataset.void;
  if(p)payDebt(p);
+ const rm=t.dataset.rm;
+ if(rm){const c=debts[rm],b=balance(c);if(!t.dataset.arm){t.dataset.arm='1';t.textContent=b>0?'لسه عليه '+fmt(b)+'، اضغط تاني للحذف':b<0?'لسه له '+fmt(-b)+'، اضغط تاني للحذف':'اضغط تاني لتأكيد الحذف';return}
+  dEdit=null;addTx(rm,c.name,{type:'delete'});toast('تم حذف العميل')}
  if(t.dataset.edit){dEdit=t.dataset.edit;drawDebts()}
  if(t.dataset.close){dEdit=null;drawDebts()}
  if(t.dataset.save){const amount=r2(+$('#ea').value);if(!(amount>0)){toast('اكتب مبلغ صحيح');return}
