@@ -49,7 +49,9 @@ td.tot{font-weight:700}
 .paper table{min-width:0;width:100%;border:3px solid #3a1424;border-collapse:collapse;table-layout:fixed}.paper th{background:#f3c3c3;color:#6b1d3a;border:1px solid #3a1424;padding:7px 4px;font-size:15px}.paper td{border:1px solid #3a1424;padding:4px 8px;color:#111;font-weight:600;text-align:right;height:32px;overflow-wrap:anywhere}.paper td.c{text-align:center}.paper td.k{color:#a3153f;font-weight:700;text-align:center}.paper td.l{text-align:center;font-weight:700}
 .paper tr.f td{background:#fbeceb}.paper tr.r td{font-size:17px;color:#a3153f}
 .pf{text-align:center;color:#8a6b75;font-size:12px;margin-top:26px;border-top:1px solid #ecd9d6;padding-top:10px}
-@media print{.tabs,.noprint,.btn,.x{display:none!important}body{background:#fff}#inv,#cat,#sav{display:none!important}.wrap{padding:0;max-width:none}.paper{border:0;box-shadow:none;max-width:none;min-width:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}}
+@media print{.tabs,.noprint,.btn,.x{display:none!important}body{background:#fff}#inv,#cat,#sav,#deb{display:none!important}.wrap{padding:0;max-width:none}.paper{border:0;box-shadow:none;max-width:none;min-width:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}}
+.dform{display:grid;grid-template-columns:1.4fr 1fr 1.2fr auto;gap:6px;margin-top:8px}.dpay{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dpay input{flex:1;min-width:140px}.dtx{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:14px}.dtx.void>span{text-decoration:line-through;opacity:.55}.dlink{background:none;border:0;color:var(--mut);font:13px Cairo,sans-serif;text-decoration:underline;cursor:pointer}summary{cursor:pointer;color:var(--mut);font-size:14px}
+@media (max-width:640px){.dform{grid-template-columns:1fr}.tabs button{font-size:13px}}
 #inst{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--btn);color:var(--bt);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}#inst[hidden]{display:none}#inst button{background:var(--bt);color:var(--btn);border:0;border-radius:8px;padding:8px 14px;font:700 14px Cairo,sans-serif;cursor:pointer;white-space:nowrap}#inst small{display:block;opacity:.9;margin-top:2px}#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}#login[hidden]{display:none}@media (max-width:640px){
 .wrap{padding:8px}.card{padding:10px}
 .scroll{overflow:visible}
@@ -75,7 +77,7 @@ td.tot{font-weight:700}
 }
 </style></head><body><div class="wrap">
 <div id="inst" class="noprint"><span>ثبّت البرنامج على موبايلك واستخدمه حتى من غير نت<small id="ih"></small></span><button id="ib">تثبيت التطبيق</button></div>
-<div class="tabs"><button data-t="inv" class="on">الفاتورة</button><button data-t="pre">معاينة</button><button data-t="cat">الأصناف</button><button data-t="sav">المحفوظة</button></div>
+<div class="tabs"><button data-t="inv" class="on">الفاتورة</button><button data-t="pre">معاينة</button><button data-t="cat">الأصناف</button><button data-t="sav">المحفوظة</button><button data-t="deb">المديونيات</button></div>
 
 <section id="inv">
 <div class="card">
@@ -110,6 +112,13 @@ td.tot{font-weight:700}
 </section>
 
 <section id="sav" hidden><div class="card" id="slist"></div></section>
+<section id="deb" hidden>
+ <div class="card"><b>تسجيل مديونية على عميل</b>
+  <div class="dform"><input id="dn" list="dnl" placeholder="اسم العميل" aria-label="اسم العميل"><datalist id="dnl"></datalist><input id="da" type="number" min="0" step="any" inputmode="decimal" placeholder="المبلغ اللي عليه" aria-label="المبلغ اللي عليه"><input id="dt" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة"><button class="btn" id="dadd">إضافة</button></div>
+  <input id="dq" placeholder="بحث باسم العميل" aria-label="بحث باسم العميل" style="margin-top:8px"></div>
+ <div class="card row" style="justify-content:space-between"><b>إجمالي المديونيات</b><b class="big bad" id="dsum">0</b></div>
+ <div id="dlist"></div>
+</section>
 <div id="cloud" class="noprint" style="text-align:center;color:var(--mut);font-size:13px;margin:6px 0 24px"><span id="cs">يعمل على الجهاز فقط</span> <button class="btn ghost" id="lo" hidden style="padding:4px 12px;margin-inline-start:8px">خروج</button></div></div><div class="toast" id="toast"></div>
 <div id="login" hidden><div class="card" style="width:min(360px,100%);text-align:center"><img id="lg" alt="Velora" style="width:200px;max-width:70%;border-radius:10px;margin-bottom:8px"><div class="big" style="margin-bottom:10px">تسجيل الدخول</div><input id="le" type="email" placeholder="الإيميل" autocomplete="username" dir="ltr" style="margin-bottom:8px"><input id="lp" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr" style="margin-bottom:10px"><button class="btn" id="lb" style="width:100%">دخول</button><div id="lerr" class="bad" style="margin-top:8px;font-size:13px"></div></div></div>
 
@@ -129,7 +138,7 @@ const nextNo=()=>saved.reduce((m,i)=>Math.max(m,+i.no||0),0)+1;
 const blank=()=>({no:nextNo(),date:today(),seller:'Velora Cosmetics',ctype:'شركة',client:'',rows:[],paid:0});
 let inv=blank();
 
-function show(t){['inv','pre','cat','sav'].forEach(x=>$('#'+x).hidden=x!==t);if(t==='pre')drawPre();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='cat')drawCat();if(t==='sav')drawSaved();if(location.hash!=='#'+t)location.hash=t}
+function show(t){['inv','pre','cat','sav','deb'].forEach(x=>$('#'+x).hidden=x!==t);if(t==='pre')drawPre();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='cat')drawCat();if(t==='sav')drawSaved();if(t==='deb')drawDebts();if(location.hash!=='#'+t)location.hash=t}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 
 function dl(){$('#dl').innerHTML=cat.map(c=>`<option value="${esc(c.code)}">${esc(c.name)} – ${fmt(c.price)}</option>`).join('')}
@@ -233,11 +242,86 @@ function drawPre(){
  const txt='فقط '+words(pd)+' جنيها'+(pia?' و'+words(pia)+' قرشا':'')+' لا غير';
  $('#paper').innerHTML=`<div class="ph"><div><div style="font-size:21px;letter-spacing:.5px">${esc(inv.seller)}</div><div><u>${esc(d)}</u></div><div>${esc(inv.ctype||'شركة')} / <u>${esc(inv.client)}</u></div></div><img alt="Velora" src="${document.querySelector('.head img').src}"></div><table><thead><tr><th style="width:15%">كود الصنف</th><th style="width:35%">الاسم</th><th style="width:11%">الكمية</th><th style="width:14%">السعر</th><th style="width:14%">اجمالي</th><th style="width:11%">ملاحظات</th></tr></thead><tbody>${rows}${f('اجمالي',t)}${f('المدفوع',paid)}${f('المتبقي',rem,'r')}<tr><td colspan="5" class="c" style="font-weight:700">${txt}</td><td></td></tr></tbody></table>`;
 }
+/* ===== المديونيات: سجل بيضاف عليه بس، مفيش حاجة بتتمسح ===== */
+let debts=load('vl_debts',{});
+const dOpen=new Set(),dSent=new Set();
+let dEdit=null;
+const latest=(c,f)=>c.tx.filter(f).sort((a,b)=>a.t-b.t).pop();
+const cur=(c,x)=>{const e=latest(c,y=>y.type==='edit'&&y.ref===x.id);return e?Object.assign({},x,{amount:e.amount,note:e.note}):x};
+const cname=c=>{const e=latest(c,y=>y.type==='name');return e?e.name:c.name};
+const findClient=n=>Object.keys(debts).find(id=>cname(debts[id]).toLowerCase()===n.toLowerCase());
+const r2=n=>Math.round(n*100)/100;
+const dKey=n=>'c_'+encodeURIComponent(n.trim().replace(/\s+/g,' ').toLowerCase()).replace(/\./g,'%2E');
+const voided=c=>new Set(c.tx.filter(x=>x.type==='void').map(x=>x.ref));
+const balance=c=>{const v=voided(c);return r2(c.tx.reduce((s,x)=>v.has(x.id)||(x.type!=='pay'&&x.type!=='debt')?s:s+(x.type==='pay'?-1:1)*cur(c,x).amount,0))};
+function cloudDebt(id,name,list){
+ if(!db||!fa.currentUser)return;
+ list.forEach(x=>dSent.add(x.id));
+ db.collection('debts').doc(id).set({name,tx:firebase.firestore.FieldValue.arrayUnion(...list)},{merge:true}).catch(()=>toast('تعذّر الحفظ في السحابة'));
+}
+function addTx(id,name,entry){
+ const c=debts[id]||(debts[id]={name,tx:[]});
+ const x=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),date:today()},entry);
+ c.tx.push(x);store('vl_debts',debts);cloudDebt(id,c.name,[x]);drawDebts();
+}
+function mergeDebts(docs){
+ const remote={};
+ docs.forEach(d=>{const v=d.data();remote[d.id]=new Set((v.tx||[]).map(x=>x.id));
+  const c=debts[d.id]||(debts[d.id]={name:v.name,tx:[]}),have=new Set(c.tx.map(x=>x.id));
+  (v.tx||[]).forEach(x=>{if(!have.has(x.id))c.tx.push(x)})});
+ Object.entries(debts).forEach(([id,c])=>{const miss=c.tx.filter(x=>!(remote[id]&&remote[id].has(x.id))&&!dSent.has(x.id));if(miss.length)cloudDebt(id,c.name,miss)});
+ store('vl_debts',debts);
+ if(!$('#deb').hidden&&!dEdit&&!($('#dlist').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))drawDebts();
+}
+function drawDebts(){
+ const all=Object.entries(debts),q=$('#dq').value.trim().toLowerCase();
+ $('#dsum').textContent=fmt(all.reduce((s,[,c])=>s+Math.max(0,balance(c)),0));
+ $('#dnl').innerHTML=all.map(([,c])=>`<option value="${esc(cname(c))}"></option>`).join('');
+ const l=all.filter(([,c])=>!q||cname(c).toLowerCase().includes(q)).sort((a,b)=>balance(b[1])-balance(a[1]));
+ const typed={};document.querySelectorAll('#dlist [data-amt]').forEach(i=>typed[i.dataset.amt]=i.value);
+ $('#dlist').innerHTML=l.length?l.map(([id,c])=>{
+  const b=balance(c),v=voided(c);
+  const hist=c.tx.filter(x=>x.type==='debt'||x.type==='pay').sort((a,z)=>a.date.localeCompare(z.date)).reverse().map(o=>{const x=cur(c,o);
+   if(dEdit===x.id)return `<div class="dpay"><input id="ea" type="number" min="0" step="any" inputmode="decimal" aria-label="المبلغ" value="${x.amount}"><input id="en" placeholder="ملاحظة" aria-label="ملاحظة" value="${esc(x.note||'')}"><button class="btn" data-save="${esc(x.id)}" data-c="${esc(id)}">حفظ التعديل</button><button class="btn ghost" data-close="1">رجوع</button></div>`;
+   return `<div class="dtx ${v.has(x.id)?'void':''}"><span>${esc(x.date.split('-').reverse().join('/'))} | ${x.type==='pay'?'<b class="ok">دفع':'<b class="bad">دين'} ${fmt(x.amount)}</b> ${esc(x.note||'')}</span>${v.has(x.id)?'<small>ملغية</small>':`<span><button class="dlink" data-edit="${esc(x.id)}">تعديل</button><button class="dlink" data-void="${esc(x.id)}" data-c="${esc(id)}">إلغاء</button></span>`}</div>`}).join('');
+  return `<div class="card"><div class="row" style="justify-content:space-between">${dEdit==='n:'+id?`<span class="dpay"><input id="ec" aria-label="اسم العميل" value="${esc(cname(c))}"><button class="btn" data-rename="${esc(id)}">حفظ</button><button class="btn ghost" data-close="1">رجوع</button></span>`:`<span><b class="big">${esc(cname(c))}</b> <button class="dlink" data-edit="n:${esc(id)}">تعديل الاسم</button></span>`}<span class="badge ${b>0?'bad':'ok'}">${b>0?'عليه '+fmt(b):b<0?'له '+fmt(-b):'خالص'}</span></div><div class="dpay"><input data-amt="${esc(id)}" type="number" min="0" step="any" inputmode="decimal" placeholder="دفع كام؟" aria-label="المبلغ اللي دفعه ${esc(cname(c))}" value="${esc(typed[id]||'')}"><button class="btn" data-pay="${esc(id)}">تسجيل الدفع</button></div><details data-h="${esc(id)}" ${dOpen.has(id)?'open':''}><summary>سجل الحساب</summary>${hist}</details></div>`}).join(''):'<div class="card empty">'+(q?'مفيش عميل بالاسم ده':'لسه مفيش مديونيات. اكتب اسم العميل والمبلغ فوق واضغط إضافة')+'</div>';
+}
+$('#dq').oninput=drawDebts;
+$('#dadd').onclick=()=>{
+ const name=$('#dn').value.trim().replace(/\s+/g,' '),amount=r2(+$('#da').value);
+ if(!name||!(amount>0)){toast('اكتب اسم العميل والمبلغ');return}
+ let id=findClient(name);if(!id){id=dKey(name);if(debts[id])id+='_'+Date.now().toString(36)}
+ addTx(id,name,{type:'debt',amount,note:$('#dt').value.trim()});
+ ['dn','da','dt'].forEach(k=>$('#'+k).value='');toast('تم تسجيل المديونية');
+};
+$('#dlist').addEventListener('toggle',e=>{const id=e.target.dataset.h;if(id)e.target.open?dOpen.add(id):dOpen.delete(id)},true);
+$('#dlist').addEventListener('keydown',e=>{const id=e.target.dataset.amt;if(id&&e.key==='Enter')payDebt(id)});
+function payDebt(id){
+ const i=[...document.querySelectorAll('#dlist [data-amt]')].find(x=>x.dataset.amt===id),amount=r2(+i.value);
+ if(!(amount>0)){toast('اكتب المبلغ اللي دفعه');return}
+ if(amount>balance(debts[id])){toast('المبلغ أكبر من اللي عليه');return}
+ i.value='';addTx(id,debts[id].name,{type:'pay',amount});toast('تم خصم '+fmt(amount));
+}
+$('#dlist').addEventListener('click',e=>{
+ const t=e.target,p=t.dataset.pay,v=t.dataset.void;
+ if(p)payDebt(p);
+ if(t.dataset.edit){dEdit=t.dataset.edit;drawDebts()}
+ if(t.dataset.close){dEdit=null;drawDebts()}
+ if(t.dataset.save){const amount=r2(+$('#ea').value);if(!(amount>0)){toast('اكتب مبلغ صحيح');return}
+  const note=$('#en').value.trim();dEdit=null;addTx(t.dataset.c,debts[t.dataset.c].name,{type:'edit',ref:t.dataset.save,amount,note});toast('تم التعديل')}
+ if(t.dataset.rename){const id=t.dataset.rename,name=$('#ec').value.trim().replace(/\s+/g,' '),other=findClient(name);
+  if(!name){toast('اكتب الاسم');return}
+  if(other&&other!==id){toast('فيه عميل تاني بنفس الاسم');return}
+  dEdit=null;addTx(id,debts[id].name,{type:'name',name});toast('تم تعديل الاسم')}
+ if(v){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='تأكيد الإلغاء؟';return}
+  addTx(t.dataset.c,debts[t.dataset.c].name,{type:'void',ref:v})}
+});
+
 $('#prev').onclick=()=>show('pre');
 $('#back').onclick=()=>show('inv');
 $('#psave').onclick=()=>$('#save').click();
 dl();head();draw();
-const h=location.hash.slice(1);show(['inv','pre','cat','sav'].includes(h)?h:'inv');
+const h=location.hash.slice(1);show(['inv','pre','cat','sav','deb'].includes(h)?h:'inv');
 
 let dp=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
@@ -292,6 +376,7 @@ function startSync(){
   }else saved=q.docs.map(d=>d.data());
   store('vl_inv',saved);if(!$('#sav').hidden)drawSaved();
  }));
+ un.push(db.collection('debts').onSnapshot(q=>mergeDebts(q.docs)));
 }
 async function initCloud(){
  if(!cloudOn)return;
